@@ -41,12 +41,12 @@
 #define DISTORTION_MAX 30
 #define VOLUME_REDUCE_MAX 30
 #define HEAD_SHIFT 10  // crossfade time in samples (2^HEAD_SHIFT)
-#define AUDIO_PIN 20   // audio out
+#define AUDIO_PIN 22   // audio out
 #ifdef PICO_DEFAULT_LED_PIN
 #define LED_PIN PICO_DEFAULT_LED_PIN
 #endif
-#define CLOCK_PIN 22  // clock in pin
-#define TRIGO_PIN 21  // trigger out pin
+#define CLOCK_PIN 17  // clock in pin
+#define TRIGO_PIN 16  // trigger out pin
 #define MAIN_LOOP_HZ 4
 #define MAIN_LOOP_DELAY 50
 
@@ -1015,7 +1015,7 @@ int main(void) {
 
   // initialize buttons
   for (uint8_t i = 0; i < NUM_BUTTONS; i++) {
-    input_button[i].Init(i + 4, 10);  // GPIO 4 through 11 are buttons
+    input_button[i].Init(i * 2, 10);  // Even GPIO 0 through 14 are buttons
   }
 
   // initialize knobs

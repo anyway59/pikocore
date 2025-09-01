@@ -25,7 +25,7 @@ doth/filter.h:
 quick: doth/easing.h doth/filter.h
 	cd audio2h && rm -rf converted
 	cd audio2h && mkdir converted
-	cd audio2h && go run main.go --limit 1 --bpm 165 --sr ${SAMPLE_RATE} --folder-in demo
+	cd audio2h && go run main.go --limit 10 --bpm 165 --sr ${SAMPLE_RATE} --folder-in demo
 	mkdir -p build
 	cd build && cmake ..
 	cd build && make -j4

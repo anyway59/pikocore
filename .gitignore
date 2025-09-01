@@ -34,3 +34,10 @@ pico-sdk/
 
 # macOS
 .DS_Store
+audio2h/demo/*
+audio2h/converted/*
+audio2h/files.json
+build/*
+doth/audio2h.h
+doth/easing.h
+doth/filter.h
