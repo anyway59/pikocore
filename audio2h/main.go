@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"strconv" 
 	"strings"
 
 	log "github.com/schollz/logger"
@@ -25,6 +26,7 @@ var flagBPM float64
 var flagSR float64
 var fileOrdering []string
 var flagIgnoreFileList bool
+var flagBPMList string
 
 func init() {
 	flag.StringVar(&flagFileList, "list", "", "list of files to use")
@@ -34,6 +36,7 @@ func init() {
 	flag.Float64Var(&flagBPM, "bpm", 165, "bpm to set to")
 	flag.Float64Var(&flagSR, "sr", 33000, "sample rate to set to")
 	flag.BoolVar(&flagIgnoreFileList, "ignore-filelist", false, "ignore the file list")
+	flag.StringVar(&flagBPMList, "bpm-list", "", "file containing per-file BPM overrides")
 
 	if !flagIgnoreFileList {
 		b, err := os.ReadFile("jsons/filelist2.txt")
@@ -59,6 +62,30 @@ func main() {
 		return
 	}
 }
+
+func loadBPMOverrides(filename string) map[string]float64 {
+    overrides := make(map[string]float64)
+
+    b, err := os.ReadFile(filename)
+    if err != nil {
+       log.Errorf("could not read bpm-list file: %v", err)
+       return overrides
+	        }
+
+    lines := strings.Split(string(b), "\n")
+    for _, line := range lines {
+        fields := strings.Fields(line)
+        if len(fields) == 2 {
+            bpm, err := strconv.ParseFloat(fields[1], 64)
+            if err == nil {
+                overrides[fields[0]] = bpm
+            } else {
+                   log.Errorf("invalid BPM in bpm-list: %s", line)
+                }
+	        }
+	    }
+        return overrides
+	}
 
 func audio2h(files []File) (err error) {
 	// rand.Seed(time.Now().UnixNano())
@@ -244,6 +271,10 @@ func getFiles(folderName string) (files []File, err error) {
 	log.Infof("found %d files", len(fnames))
 	log.Debugf("folder out: %s", flagFolderOut)
 
+	bpmOverrides := make(map[string]float64)
+	if flagBPMList != "" {
+		    bpmOverrides = loadBPMOverrides(flagBPMList)
+	    }
 	files = make([]File, len(fnames))
 	i := 0
 	for _, fname := range fnames {
@@ -257,12 +288,19 @@ func getFiles(folderName string) (files []File, err error) {
 		if err != nil {
 			log.Error(err)
 		}
+		// Override from bpm-list if present
+		if bpm, ok := bpmOverrides[filepath.Base(fname)]; ok {
+			    files[i].BPM = bpm
+			    files[i].Beats = float64(int(math.Round(files[i].Seconds * bpm / 60.0)))
+			}
 		log.Tracef("0: %+v", files[i])
 		i++
 		if i == flagLimit {
 			break
 		}
 	}
+
+
 	files = files[:i]
 	return
 }

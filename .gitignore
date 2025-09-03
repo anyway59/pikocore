@@ -41,3 +41,4 @@ build/*
 doth/audio2h.h
 doth/easing.h
 doth/filter.h
+audio2h/bpm.txt
