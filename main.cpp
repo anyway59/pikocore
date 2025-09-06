@@ -35,7 +35,7 @@
 
 // constants
 #define CLOCK_RATE (SAMPLE_RATE * 8)  // clock rate in kHz
-#define NUM_BUTTONS 8
+#define NUM_BUTTONS 10
 #define NUM_KNOBS 3
 #define NUM_LEDS 8
 #define DISTORTION_MAX 30
@@ -1017,6 +1017,8 @@ int main(void) {
   for (uint8_t i = 0; i < NUM_BUTTONS; i++) {
     input_button[i].Init(i * 2, 10);  // Even GPIO 0 through 14 are buttons
   }
+  input_button[8].Init(18, 10);  // GP18
+  input_button[9].Init(19, 10);  // GP19
 
   // initialize knobs
   adc_init();
@@ -1271,12 +1273,14 @@ int main(void) {
             do_lock_clock = !do_lock_clock;
           }
         }
-        if (input_button[0].ChangedHigh(true) ||
+	if (input_button[9].ChangedHigh(true)) {
+       	   if (input_button[9].On()) {
+        /*if (input_button[0].ChangedHigh(true) ||
             input_button[1].ChangedHigh(true) ||
             input_button[6].ChangedHigh(true) ||
             input_button[7].ChangedHigh(true)) {
           if (input_button[0].On() && input_button[1].On() &&
-              input_button[6].On() && input_button[7].On()) {
+              input_button[6].On() && input_button[7].On()) {*/
             debounce_reset_fx = 80;
             // reset fx
             param_set_break(0, filter_fc, distortion, probability_jump,
@@ -1285,13 +1289,15 @@ int main(void) {
                             save_data);
           }
         }
-        if (input_button[0].ChangedHigh(true) ||
+	if (input_button[8].ChangedHigh(true)) {
+       	   if (input_button[8].On()) {
+       /* if (input_button[0].ChangedHigh(true) ||
             input_button[3].ChangedHigh(true) ||
             input_button[4].ChangedHigh(true) ||
             input_button[7].ChangedHigh(true)) {
           // button combo
           if (input_button[0].On() && input_button[3].On() &&
-              input_button[4].On() && input_button[7].On()) {
+              input_button[4].On() && input_button[7].On()) {*/
             if (do_mute) {
               do_start_everything();
             } else {
