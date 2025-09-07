@@ -35,7 +35,8 @@
 
 // constants
 #define CLOCK_RATE (SAMPLE_RATE * 8)  // clock rate in kHz
-#define NUM_BUTTONS 10
+#define NUM_BUTTONS 8
+#define ALL_BUTTONS 10
 #define NUM_KNOBS 3
 #define NUM_LEDS 8
 #define DISTORTION_MAX 30
@@ -82,7 +83,7 @@ const uint8_t *flash_target_contents =
     (const uint8_t *)(XIP_BASE + FLASH_TARGET_OFFSET2);
 
 // inputs
-Button input_button[NUM_BUTTONS];
+Button input_button[ALL_BUTTONS];
 Knob input_knob[NUM_KNOBS];
 
 // outputs
@@ -126,7 +127,7 @@ uint8_t hpf_fc = 0;
 uint8_t filter_q = 0;
 uint8_t bitcrush = 0;
 uint8_t stretch_change = 0;
-bool do_lock_clock = false;
+bool do_lock_clock = true;
 
 // beat tracking (beat = eighth-note)
 uint32_t beat_counter = 0;
@@ -1256,7 +1257,7 @@ int main(void) {
 
     if (clock_ms % 16 == 0) {  // 250 Hz
       // read gpio inputs
-      for (uint8_t i = 0; i < NUM_BUTTONS; i++) {
+      for (uint8_t i = 0; i < ALL_BUTTONS; i++) {
         if (midi_button1 != i && midi_button2 != i) {
           input_button[i].Read();
         }
